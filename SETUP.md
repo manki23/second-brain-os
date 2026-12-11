@@ -161,6 +161,12 @@ mempalace mine ~/.claude/projects/ --mode convos --wing sessions
 
 **MemPalace vector search disabled** — run `mempalace repair --yes` to rebuild the index.
 
+**Search does not find notes you just mined** — the MCP server keeps an old view of the palace after CLI writes (`mempalace mine`, `mempalace sync`, scripts). Call `mempalace_reconnect`, then search again.
+
+**Notes split across many wings** — every `diary_write` and `mine` must pass the same explicit `wing`. Without it, MemPalace uses `wing_<agent_name>` or the folder name. To refresh the vault: `mempalace mine <vault> --wing <wing>`, then `mempalace sync <vault> --wing <wing> --apply` (always scope `sync` to one wing).
+
+**A `mine` job blocks writes** — a hook-started `mine` holds the palace write lock. Wait for it to finish. Do not stop it.
+
 **MCP server not connecting** — verify `mempalace-mcp` is on your `$PATH` (`which mempalace-mcp`). If not: `uv tool install mempalace` again.
 
 **Claude doesn't read skills** — verify skill files are in `~/.claude/skills/` and referenced in `CLAUDE.md` under the Custom Skills section.

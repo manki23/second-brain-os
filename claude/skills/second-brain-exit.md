@@ -67,7 +67,9 @@ Do NOT ask the user. Infer everything from the conversation.
 
 ## Step 3 — Write the MemPalace diary entry
 
-Call `mcp__mempalace__mempalace_diary_write` with a compact entry (max 200 words):
+Call `mcp__mempalace__mempalace_diary_write` with a fixed `agent_name` and an explicit `wing` (for example `wing_<your-vault>`). If you omit `wing`, MemPalace writes to `wing_<agent_name>`, and each agent name creates a new stray wing.
+
+Use a compact entry (max 200 words):
 
 ```markdown
 ## Session — YYYY-MM-DD
@@ -76,6 +78,22 @@ Call `mcp__mempalace__mempalace_diary_write` with a compact entry (max 200 words
 **Next**: ...
 **Open**: ...
 ```
+
+---
+
+## Step 3a — Update the knowledge graph
+
+Turn the durable facts from the manifest into triples (max ~10 per session). Skip this step if there is no new durable fact.
+
+- Ticket state: `TICKET-XXX` → `status` → `in-progress | in-review | done | blocked`
+- Work and ownership: `<person>` → `works_on` / `owns` → `<ticket/service>`
+- Links: `TICKET-XXX` → `blocked_by` / `depends_on` / `has_pr` → `<ticket/PR URL>`
+- Decisions: `TICKET-XXX` → `decided` → `<one-line decision>`
+
+Use only these predicates, so queries stay consistent. For each fact:
+1. Call `mcp__mempalace__mempalace_kg_query` on the subject.
+2. If an older fact with the same subject + predicate is now false, call `mcp__mempalace__mempalace_kg_invalidate`.
+3. Call `mcp__mempalace__mempalace_kg_add` with `valid_from=<today>`.
 
 ---
 
@@ -119,6 +137,7 @@ Show the file list, propose a commit message inferred from the manifest, then co
 ```
 ✅ second-brain-exit complete
   MemPalace diary: written
+  Knowledge graph: +N facts, N invalidated (or: no new facts)
   Vault updated: N files
   Git: committed + pushed (or: no changes)
   Inbox: N files pending (or: clear)
